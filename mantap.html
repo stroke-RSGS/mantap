@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Internal & Kalkulator Titrasi</title>
+<style>
+  :root {
+    --primary: #0f4c81;
+    --primary-light: #e8f1f8;
+    --accent: #0d9488;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+  .container { max-width: 900px; margin: 0 auto; }
+  
+  /* Header */
+  .header {
+    background: var(--primary); color: #fff; padding: 20px 24px;
+    border-radius: 12px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .header h1 { margin: 0 0 4px 0; font-size: 20px; }
+  .header p { margin: 0; font-size: 13px; opacity: 0.9; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-btn {
+    flex: 1; min-width: 160px; padding: 12px 16px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-weight: 600; font-size: 14px;
+    border-radius: 8px; cursor: pointer; transition: 0.2s;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Cards & Grid */
+  .card {
+    background: var(--card); padding: 20px; border-radius: 12px;
+    border: 1px solid var(--border); margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .links-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;
+  }
+  .link-card {
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 16px; border-radius: 10px; border: 1px solid var(--border);
+    background: #f8fafc; text-decoration: none; color: var(--text); transition: 0.2s;
+  }
+  .link-card:hover {
+    border-color: var(--primary); background: var(--primary-light); transform: translateY(-2px);
+  }
+  .link-card strong { font-size: 15px; color: var(--primary); margin-bottom: 6px; }
+  .link-card span { font-size: 12px; color: var(--muted); }
+
+  /* Form Calculator */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+  .field input, .field select {
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 14px; background: #fff; color: var(--text);
+  }
+  .field input:focus, .field select:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+  .mode-switch {
+    display: flex; background: #e2e8f0; border-radius: 8px; padding: 4px; margin-bottom: 16px;
+  }
+  .mode-switch button {
+    flex: 1; padding: 8px; border: none; border-radius: 6px; font-size: 13px;
+    font-weight: 600; cursor: pointer; background: transparent; color: var(--muted);
+  }
+  .mode-switch button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+  /* Result Box */
+  .result-box {
+    background: var(--primary-light); border-left: 5px solid var(--primary);
+    padding: 18px; border-radius: 8px; margin-top: 18px; text-align: center;
+  }
+  .result-label { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .result-value { font-size: 32px; font-weight: 800; color: var(--primary); }
+  .result-sub { font-size: 13px; color: var(--text); margin-top: 6px; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f1f5f9; color: var(--muted); font-weight: 600; }
+  tr:hover td { background: #f8fafc; }
+
+  .disclaimer {
+    font-size: 11px; color: var(--danger); background: #fef2f2;
+    border: 1px solid #fecaca; padding: 10px 12px; border-radius: 8px; margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Portal Laporan Internal & Kalkulator Titrasi</h1>
+    <p>Akses cepat dokumen harian rawat inap dan perhitungan obat emergensi/drip</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('portal', this)">Portal Laporan (Sheets)</button>
+    <button class="tab-btn" onclick="openTab('calc', this)">Kalkulator Titrasi Obat</button>
+  </div>
+
+  <!-- TAB 1: PORTAL LAPORAN -->
+  <div id="portal" class="tab-content active">
+    <div class="card">
+      <h2 style="margin-top:0; font-size:16px;">Daftar Dokumen Google Sheets</h2>
+      <div class="links-grid">
+        <a class="link-card" href="https://docs.google.com/spreadsheets/d/1IkPZrqoLdliswQJMK1bhPmAjKy5NgynlAQmTNkUi4xA/edit?gid=0#gid=0" target="_blank" rel="noopener">
+          <strong>Register Pasien</strong>
+          <span>Buka spreadsheet &rarr;</span>
+        </a>
+        <a class="link-card" href="https://docs.google.com/spreadsheets/d/1J_odnuGuKzRBHP29ijuam8zssQtVvg8JHEtneMsG1VQ/edit?gid=389623539#gid=389623539" target="_blank" rel="noopener">
+          <strong>Daftar Pasien &gt; 10 Hari</strong>
+          <span>Buka spreadsheet &rarr;</span>
+        </a>
+        <a class="link-card" href="https://docs.google.com/spreadsheets/d/10hHEhoRrarWbnzUPPkOZigGz_2OyLIKV9OqQaEg8lTc/edit?gid=0#gid=0" target="_blank" rel="noopener">
+          <strong>Handover</strong>
+          <span>Buka spreadsheet &rarr;</span>
+        </a>
+        <a class="link-card" href="https://docs.google.com/spreadsheets/d/1EiGRQJ2kTscZXqFRK-Wh-TSA14rkvIMt/edit?gid=1801621590#gid=1801621590" target="_blank" rel="noopener">
+          <strong>Kekuatan Harian Pasien Rawat Inap</strong>
+          <span>Buka spreadsheet &rarr;</span>
+        </a>
+        <a class="link-card" href="https://docs.google.com/spreadsheets/d/1YvZb6s9VftDTrYJ9voEIe5mjGrQ-8lv-sRZCg45JKKw/edit?gid=0#gid=0" target="_blank" rel="noopener">
+          <strong>PPIRS</strong>
+          <span>Buka spreadsheet &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: KALKULATOR TITRASI -->
+  <div id="calc" class="tab-content">
+    <div class="card">
+      <div class="mode-switch">
+        <button id="modeDosis" class="active" onclick="setMode('doseToRate')">Hitung Kecepatan (mL/jam)</button>
+        <button id="modeRate" onclick="setMode('rateToDose')">Hitung Dosis dari mL/jam</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Pilih Obat (Preset)</label>
+          <select id="drugPreset" onchange="applyPreset()">
+            <option value="norepi">Norepinefrin (Vascon / Levophed)</option>
+            <option value="dopamin">Dopamin</option>
+            <option value="dobutamin">Dobutamin</option>
+            <option value="epinefrin">Epinefrin (Adrenalin)</option>
+            <option value="nikardipin">Nikardipin (Perdipin)</option>
+            <option value="ntg">Nitrogliserin (NTG)</option>
+            <option value="amiodaron">Amiodaron</option>
+            <option value="heparin">Heparin</option>
+            <option value="custom">Kustom (Obat Lain)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Satuan Dosis</label>
+          <select id="doseUnit" onchange="calculate()">
+            <option value="mcg_kg_min">mcg / kgBB / menit</option>
+            <option value="mcg_min">mcg / menit</option>
+            <option value="mg_jam">mg / jam</option>
+            <option value="mg_min">mg / menit</option>
+            <option value="unit_jam">unit / jam</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label id="amountLabel">Sediaan Obat (mg)</label>
+          <input type="number" id="drugAmount" step="any" value="4" oninput="calculate()">
+        </div>
+
+        <div class="field">
+          <label>Total Pengenceran (mL)</label>
+          <input type="number" id="totalVol" step="any" value="50" oninput="calculate()">
+        </div>
+
+        <div class="field" id="weightField">
+          <label>Berat Badan (kg)</label>
+          <input type="number" id="weight" step="any" value="60" oninput="calculate()">
+        </div>
+
+        <div class="field">
+          <label id="inputValueLabel">Dosis Target</label>
+          <input type="number" id="inputValue" step="any" value="0.1" oninput="calculate()">
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-label" id="resultLabel">Kecepatan Syringe Pump</div>
+        <div class="result-value" id="resultValue">-</div>
+        <div class="result-sub" id="resultSub">-</div>
+      </div>
+
+      <div id="tableWrap">
+        <h3 style="margin: 18px 0 4px 0; font-size: 14px;">Tabel Titrasi Cepat</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Dosis</th>
+              <th>Kecepatan (mL/jam)</th>
+            </tr>
+          </thead>
+          <tbody id="titrationTable"></tbody>
+        </table>
+      </div>
+
+      <div class="disclaimer">
+        <strong>Perhatian Klinis:</strong> Alat bantu hitung ini tidak menggantikan verifikasi ganda (<em>double-check</em>) perawat, dokter, dan apoteker. Pastikan kembali sediaan ampul/vial dan instruksi DPJP sebelum memulai infus.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentMode = 'doseToRate';
+
+  const presets = {
+    norepi:     { amount: 4, vol: 50, unit: 'mcg_kg_min', defaultDose: 0.1, steps: [0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 1.0] },
+    dopamin:    { amount: 200, vol: 50, unit: 'mcg_kg_min', defaultDose: 5, steps: [2, 3, 5, 7.5, 10, 12.5, 15, 20] },
+    dobutamin:  { amount: 250, vol: 50, unit: 'mcg_kg_min', defaultDose: 5, steps: [2.5, 5, 7.5, 10, 12.5, 15, 20] },
+    epinefrin:  { amount: 4, vol: 50, unit: 'mcg_kg_min', defaultDose: 0.05, steps: [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5] },
+    nikardipin: { amount: 10, vol: 50, unit: 'mg_jam', defaultDose: 2, steps: [1, 2, 3, 4, 5, 7.5, 10, 15] },
+    ntg:        { amount: 10, vol: 50, unit: 'mcg_min', defaultDose: 10, steps: [5, 10, 20, 30, 40, 50, 100] },
+    amiodaron:  { amount: 300, vol: 50, unit: 'mg_min', defaultDose: 1, steps: [0.5, 1, 1.5, 2] },
+    heparin:    { amount: 25000, vol: 50, unit: 'unit_jam', defaultDose: 1000, steps: [500, 750, 1000, 1250, 1500, 2000] },
+    custom:     { amount: 10, vol: 50, unit: 'mcg_kg_min', defaultDose: 1, steps: [0.5, 1, 2, 3, 4, 5] }
+  };
+
+  function openTab(id, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('modeDosis').classList.toggle('active', mode === 'doseToRate');
+    document.getElementById('modeRate').classList.toggle('active', mode === 'rateToDose');
+    document.getElementById('inputValueLabel').textContent = mode === 'doseToRate' ? 'Dosis Target' : 'Kecepatan Berjalan (mL/jam)';
+    calculate();
+  }
+
+  function applyPreset() {
+    const key = document.getElementById('drugPreset').value;
+    const p = presets[key];
+    document.getElementById('drugAmount').value = p.amount;
+    document.getElementById('totalVol').value = p.vol;
+    document.getElementById('doseUnit').value = p.unit;
+    if (currentMode === 'doseToRate') {
+      document.getElementById('inputValue').value = p.defaultDose;
+    }
+    calculate();
+  }
+
+  function getUnitLabel(unit) {
+    const map = {
+      mcg_kg_min: 'mcg/kgBB/menit',
+      mcg_min: 'mcg/menit',
+      mg_jam: 'mg/jam',
+      mg_min: 'mg/menit',
+      unit_jam: 'unit/jam'
+    };
+    return map[unit] || unit;
+  }
+
+  function computeRateFromDose(dose, amount, vol, weight, unit) {
+    if (unit === 'mcg_kg_min') {
+      const concMcgPerMl = (amount * 1000) / vol;
+      return (dose * weight * 60) / concMcgPerMl;
+    } else if (unit === 'mcg_min') {
+      const concMcgPerMl = (amount * 1000) / vol;
+      return (dose * 60) / concMcgPerMl;
+    } else if (unit === 'mg_jam') {
+      const concMgPerMl = amount / vol;
+      return dose / concMgPerMl;
+    } else if (unit === 'mg_min') {
+      const concMgPerMl = amount / vol;
+      return (dose * 60) / concMgPerMl;
+    } else if (unit === 'unit_jam') {
+      const concUnitPerMl = amount / vol;
+      return dose / concUnitPerMl;
+    }
+    return 0;
+  }
+
+  function computeDoseFromRate(rate, amount, vol, weight, unit) {
+    if (unit === 'mcg_kg_min') {
+      const concMcgPerMl = (amount * 1000) / vol;
+      return (rate * concMcgPerMl) / (weight * 60);
+    } else if (unit === 'mcg_min') {
+      const concMcgPerMl = (amount * 1000) / vol;
+      return (rate * concMcgPerMl) / 60;
+    } else if (unit === 'mg_jam') {
+      const concMgPerMl = amount / vol;
+      return rate * concMgPerMl;
+    } else if (unit === 'mg_min') {
+      const concMgPerMl = amount / vol;
+      return (rate * concMgPerMl) / 60;
+    } else if (unit === 'unit_jam') {
+      const concUnitPerMl = amount / vol;
+      return rate * concUnitPerMl;
+    }
+    return 0;
+  }
+
+  function calculate() {
+    const unit = document.getElementById('doseUnit').value;
+    const amount = parseFloat(document.getElementById('drugAmount').value) || 0;
+    const vol = parseFloat(document.getElementById('totalVol').value) || 0;
+    const weight = parseFloat(document.getElementById('weight').value) || 0;
+    const val = parseFloat(document.getElementById('inputValue').value) || 0;
+
+    document.getElementById('weightField').style.display = unit === 'mcg_kg_min' ? 'flex' : 'none';
+    document.getElementById('amountLabel').textContent = unit === 'unit_jam' ? 'Sediaan Obat (Unit)' : 'Sediaan Obat (mg)';
+
+    const conc = vol > 0 ? amount / vol : 0;
+    const concText = unit === 'unit_jam'
+      ? `Konsentrasi: ${conc.toFixed(1)} unit/mL`
+      : `Konsentrasi: ${conc.toFixed(3)} mg/mL (${(conc * 1000).toFixed(1)} mcg/mL)`;
+
+    if (amount <= 0 || vol <= 0 || (unit === 'mcg_kg_min' && weight <= 0)) {
+      document.getElementById('resultValue').textContent = '-';
+      document.getElementById('resultSub').textContent = 'Lengkapi nilai sediaan, volume, dan berat badan.';
+      return;
+    }
+
+    if (currentMode === 'doseToRate') {
+      const rate = computeRateFromDose(val, amount, vol, weight, unit);
+      document.getElementById('resultLabel').textContent = 'Kecepatan Syringe Pump';
+      document.getElementById('resultValue').textContent = rate.toFixed(2) + ' mL/jam';
+      document.getElementById('resultSub').textContent = `Untuk dosis ${val} ${getUnitLabel(unit)} | ${concText}`;
+    } else {
+      const dose = computeDoseFromRate(val, amount, vol, weight, unit);
+      document.getElementById('resultLabel').textContent = 'Dosis Aktual Masuk';
+      document.getElementById('resultValue').textContent = dose.toFixed(3) + ' ' + getUnitLabel(unit);
+      document.getElementById('resultSub').textContent = `Pada kecepatan ${val} mL/jam | ${concText}`;
+    }
+
+    // Update quick titration table
+    const key = document.getElementById('drugPreset').value;
+    const steps = presets[key].steps;
+    const tbody = document.getElementById('titrationTable');
+    tbody.innerHTML = steps.map(s => {
+      const r = computeRateFromDose(s, amount, vol, weight, unit);
+      return `<tr><td>${s} ${getUnitLabel(unit)}</td><td><strong>${r.toFixed(2)} mL/jam</strong></td></tr>`;
+    }).join('');
+  }
+
+  // Init
+  applyPreset();
+</script>
+</body>
+</html>
